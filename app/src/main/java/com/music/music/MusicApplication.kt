@@ -74,6 +74,9 @@ class MusicApplication : Application(), SingletonImageLoader.Factory {
         // subfolder — see LyricsCache for why a found answer is worth keeping
         // and a miss is not.
         com.music.music.data.lyrics.LyricsCache.cacheDir = cacheDir
+        // The listener's own singer sides, per track. Same directory again —
+        // it is lyrics state, and it should go when the data does.
+        com.music.music.data.lyrics.DuetOverrides.directory = cacheDir
         // PlaybackService shares this process, so seeding the cookie here means
         // stream resolution is authenticated from the first play onwards.
         authStore = AuthStore(this)

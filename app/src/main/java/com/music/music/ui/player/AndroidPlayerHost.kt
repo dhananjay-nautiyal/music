@@ -74,6 +74,7 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val reduceAnimation get() = AppSettings.reduceAnimation
         override val reduceDynamicBlur get() = AppSettings.reduceDynamicBlur
         override val showNerdStats get() = AppSettings.showNerdStats
+        override val singerLabels get() = AppSettings.singerLabels
         override val smartAnalysis get() = AppSettings.smartAnalysis
         override val smartFadeEnabled get() = AppSettings.smartFadeEnabled
         override val smartMixInProgress get() = AppSettings.smartMixInProgress
@@ -83,13 +84,13 @@ class AndroidPlayerHost(context: Context) : PlayerHost {
         override val syncedLyrics get() = AppSettings.syncedLyrics
         override val translationLanguage get() = AppSettings.translationLanguage
         override val versionAlignmentInProgress get() = AppSettings.versionAlignmentInProgress
-
         override fun setEdgeGlowColorMode(value: EdgeGlowColorMode) = AppSettings.setEdgeGlowColorMode(value)
         override fun setEdgeGlowEnabled(value: Boolean) = AppSettings.setEdgeGlowEnabled(value)
         override fun setFloatingOverlayEnabled(value: Boolean) = AppSettings.setFloatingOverlayEnabled(value)
         override fun setLastPlayerScreen(value: LastPlayerScreen) = AppSettings.setLastPlayerScreen(value)
         override fun setLyricsOffsetMs(value: Int) = AppSettings.setLyricsOffsetMs(value)
         override fun setLyricsStyle(value: LyricsStyle) = AppSettings.setLyricsStyle(value)
+        override fun setSingerLabels(value: Boolean) = AppSettings.setSingerLabels(value)
     }
 
     override fun cachedCanvas(song: Song): CanvasArtwork? = CanvasRepository.cached(song)

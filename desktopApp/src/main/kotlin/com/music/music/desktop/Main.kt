@@ -40,6 +40,8 @@ fun main() {
     }
     LyricsTranslation.cacheDir = DesktopMediaCache.directory.toFile()
     com.music.music.data.lyrics.LyricsCache.cacheDir = DesktopMediaCache.directory.toFile()
+    // The listener's own singer sides, per track, beside the lyrics they belong to.
+    com.music.music.data.lyrics.DuetOverrides.directory = DesktopMediaCache.directory.toFile()
     // The Spotify library both apps share, on the tokens the web player mints in JavaFX.
     SpotifyLibrary.auth = SpotifyLibrary.Auth {
         DesktopSpotifyToken.accessToken()?.let { SpotifyLibrary.Tokens(it, DesktopSpotifyToken.clientToken()) }

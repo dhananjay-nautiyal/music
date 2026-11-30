@@ -218,6 +218,7 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     override val reduceAnimation = MutableStateFlow(false)
     override val reduceDynamicBlur = MutableStateFlow(false)
     override val showNerdStats = MutableStateFlow(false)
+    override val singerLabels = MutableStateFlow(persistence.boolean(KEY_SINGER_LABELS, true))
     override val smartAnalysis = MutableStateFlow(SmartAnalysis())
     override val smartFadeEnabled = MutableStateFlow(false)
     override val smartMixInProgress = MutableStateFlow(false)
@@ -244,6 +245,11 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
         persistence.saveString(KEY_LYRICS_STYLE, value.name)
     }
 
+    override fun setSingerLabels(value: Boolean) {
+        singerLabels.value = value
+        persistence.saveBoolean(KEY_SINGER_LABELS, value)
+    }
+
     override fun setEdgeGlowEnabled(value: Boolean) {
         edgeGlowEnabled.value = value
         persistence.saveBoolean(KEY_EDGE_GLOW, value)
@@ -262,6 +268,7 @@ internal object DesktopPlayerSettings : PlayerSettingsSource {
     private const val KEY_LAST_SCREEN = "last_player_screen"
     private const val KEY_LYRICS_OFFSET = "lyrics_offset_ms"
     private const val KEY_LYRICS_STYLE = "lyrics_style"
+    private const val KEY_SINGER_LABELS = "singer_labels"
     private const val KEY_EDGE_GLOW = "edge_glow"
     private const val KEY_EDGE_GLOW_COLOR_MODE = "edge_glow_color_mode"
     private const val KEY_FLOATING_OVERLAY = "floating_overlay"

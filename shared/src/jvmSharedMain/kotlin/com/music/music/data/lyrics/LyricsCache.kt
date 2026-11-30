@@ -258,6 +258,7 @@ object LyricsCache {
         val background: CachedLine? = null,
         val alignment: String = LyricAlignment.Start.name,
         val timingSource: CachedLine? = null,
+        val isBackground: Boolean = false,
     ) {
         fun toLine(): LyricLine = LyricLine(
             timeMs = timeMs,
@@ -267,6 +268,7 @@ object LyricsCache {
             background = background?.toLine(),
             alignment = runCatching { LyricAlignment.valueOf(alignment) }.getOrDefault(LyricAlignment.Start),
             timingSource = timingSource?.toLine(),
+            isBackground = isBackground,
         )
 
         companion object {
@@ -274,6 +276,9 @@ object LyricsCache {
              * Explicit types throughout: [CachedLine] holds two of itself, and
              * without them the compiler cannot resolve `of` against the type it
              * is still inferring.
+             *
+             * [isBackground] is written last and defaulted, so an entry from
+             * before it existed still decodes — see [CACHE_VERSION].
              */
             fun of(line: LyricLine): CachedLine {
                 val background: CachedLine? = line.background?.let { CachedLine.of(it) }
@@ -287,6 +292,7 @@ object LyricsCache {
                     background = background,
                     alignment = line.alignment.name,
                     timingSource = timing,
+                    isBackground = line.isBackground,
                 )
             }
         }
@@ -335,7 +341,13 @@ object LyricsCache {
         }
     }
 
-    /** Bump when the shape above changes; an older entry is then re-fetched. */
+    /**
+     * Bump when the shape above changes *incompatibly* — a field renamed or
+     * repurposed, a default no longer right for what an old entry holds. A new
+     * field with a default is not that: the old JSON simply lacks the key and
+     * decodes to the default, which is why [CachedLine.isBackground] did not
+     * cost a re-fetch of every track.
+     */
     private const val CACHE_VERSION = 1
 
     private const val DIRECTORY = "lyrics"

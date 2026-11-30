@@ -675,30 +675,31 @@ internal fun PlayerQuickToggleRow(
         // rectangle behind the capsule.
         Pill(modifier = Modifier.clip(CircleShape).optimizedHazeEffect(hazeState)) {
             PillSegment(
-                icon = if (lyricsStyle == LyricsStyle.IMESSAGE) {
-                    Icons.Rounded.Forum
-                } else {
-                    MusicIcons.LyricsQuote
+                icon = when (lyricsStyle) {
+                    LyricsStyle.IMESSAGE -> Icons.Rounded.Forum
+                    LyricsStyle.DUET -> Icons.Rounded.Duo
+                    else -> MusicIcons.LyricsQuote
                 },
                 // The state, not the action: which style is showing is the
                 // whole answer to "what does this button do".
                 contentDescription = stringResource(
-                    if (lyricsStyle == LyricsStyle.IMESSAGE) {
-                        Res.string.lyrics_style_imessage
-                    } else {
-                        Res.string.lyrics_style_classic
+                    when (lyricsStyle) {
+                        LyricsStyle.IMESSAGE -> Res.string.lyrics_style_imessage
+                        LyricsStyle.DUET -> Res.string.lyrics_style_duet
+                        else -> Res.string.lyrics_style_classic
                     },
                 ),
+                // Around the three of them, back to where it started.
                 onClick = {
                     PlayerSettings.setLyricsStyle(
-                        if (lyricsStyle == LyricsStyle.IMESSAGE) {
-                            LyricsStyle.CLASSICAL
-                        } else {
-                            LyricsStyle.IMESSAGE
+                        when (lyricsStyle) {
+                            LyricsStyle.CLASSICAL -> LyricsStyle.IMESSAGE
+                            LyricsStyle.IMESSAGE -> LyricsStyle.DUET
+                            else -> LyricsStyle.CLASSICAL
                         },
                     )
                 },
-                highlighted = lyricsStyle == LyricsStyle.IMESSAGE,
+                highlighted = lyricsStyle != LyricsStyle.CLASSICAL,
                 haptic = Haptic.Select,
                 width = PILL_SEGMENT_WIDTH_TRIPLE,
             )
