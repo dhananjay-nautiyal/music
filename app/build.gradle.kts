@@ -83,7 +83,11 @@ val betaSuffix = ""
 android {
     namespace = "com.music.music"
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
+    // API 37 ships as the minor-release base 37.0, so the platform's hash is
+    // android-37.0 — without the minor AGP looks for a plain android-37 that the
+    // SDK does not publish, and every compile fails with "Failed to find target".
     compileSdk = 37
+    compileSdkMinor = 0
 
     defaultConfig {
         // Rebranded install identity for the "music" APK. Internal Kotlin

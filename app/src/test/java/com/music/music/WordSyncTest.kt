@@ -12,6 +12,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import com.music.music.data.lyrics.TtmlLyrics
+import com.music.music.data.lyrics.SingerPrefixes.withSingerPrefixes
+import com.music.music.data.lyrics.hasSingerData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -150,6 +152,41 @@ class WordSyncTest {
             ),
             sides,
         )
+    }
+
+    @Test
+    fun `each agent lands on a speaker and the song says it has singer data`() {
+        val lines = TtmlLyrics.parse(duet).sung()
+        // The side each line sits on is what names its singer: v1 opens on the
+        // left (0), v2 answers on the right (1), the group shares the left.
+        assertEquals(listOf(0, 1, 1, 0, 0), lines.map { it.speaker })
+        assertTrue(lines.hasSingerData)
+    }
+
+    @Test
+    fun `a song with one voice reports no singer data and every line is speaker zero`() {
+        val lines = TtmlLyrics.parse(ttml).sung()
+        assertEquals(listOf(0, 0), lines.map { it.speaker })
+        // This flag is what the duet view reads to decide between laying the
+        // song out and saying there is nothing to lay out.
+        assertFalse(lines.hasSingerData)
+    }
+
+    @Test
+    fun `a background span is flagged as a background line`() {
+        val line = TtmlLyrics.parse(
+            """
+            <tt><body><div>
+              <p begin="1.0" end="2.0">
+                <span begin="1.0" end="2.0">hello</span>
+                <span ttm:role="x-bg" begin="1.5" end="2.0">(ooh)</span>
+              </p>
+            </div></body></tt>
+            """.trimIndent(),
+        ).sung().single()
+        assertTrue(line.background!!.isBackground)
+        // The lead is not itself an answering vocal.
+        assertFalse(line.isBackground)
     }
 
     @Test
@@ -663,5 +700,90 @@ class WordSyncTest {
         assertEquals(1f, heldPeak, 0.01f)
         // The settle hands over without a step: past the rise, the lift is the fall.
         assertEquals(line.wordFall(1, 3_400), line.wordLift(1, 3_400), 0.001f)
+    }
+
+    // ---- Line-start singer markers in hand-written LRC ---------------------
+
+    /** A plain line-synced line, optionally with word timings attached. */
+    private fun plain(text: String, words: List<String> = emptyList()) = LyricLine(
+        timeMs = 1_000,
+        text = text,
+        words = words.map { LyricWord(1_000, 2_000, it) },
+    )
+
+    @Test
+    fun `markers for both sides are stripped and each line moves to its side`() {
+        val lines = listOf(
+            plain("M: I keep the light on"),
+            plain("F: I know you do"),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("I keep the light on", "I know you do"), lines.map { it.text })
+        assertEquals(listOf(0, 1), lines.map { it.speaker })
+        assertTrue(lines.hasSingerData)
+    }
+
+    @Test
+    fun `the word timings lose the marker along with the text`() {
+        val lines = listOf(
+            plain("B: hello there", listOf("B:", "hello", "there")),
+            plain("A: hi again", listOf("A:", "hi", "again")),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("hello there", "hi again"), lines.map { it.text })
+        assertEquals(listOf("hello", "hi"), lines.map { it.words.first().text })
+        // The spans still walk onto the trimmed text — "hello" is at 0, not 3.
+        assertEquals(0, lines[0].wordSpans[0].first)
+    }
+
+    @Test
+    fun `bracketed and parenthesised markers are read the same way`() {
+        val lines = listOf(
+            plain("[Singer A] Hello, hello"),
+            plain("(Female) Is anybody out there?"),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("Hello, hello", "Is anybody out there?"), lines.map { it.text })
+        assertEquals(listOf(0, 1), lines.map { it.speaker })
+    }
+
+    @Test
+    fun `a stray A: with no partner for it is left exactly as written`() {
+        // "A:" is a plausible start to a lyric that has nothing to do with
+        // singers — with no second side named anywhere in the song, stripping
+        // it would be eating a real word to serve a guess.
+        val lines = listOf(
+            plain("A: look at the state of it"),
+            plain("nothing to see here"),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("A: look at the state of it", "nothing to see here"), lines.map { it.text })
+        assertFalse(lines.hasSingerData)
+    }
+
+    @Test
+    fun `a one-voice song marked M: all the way down is left alone`() {
+        // Both sides have to be named before anything is touched; a solo
+        // vocal with a marker on every line has only ever claimed one side.
+        val lines = listOf(
+            plain("M: I keep the light on"),
+            plain("M: I keep the light on"),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("M: I keep the light on", "M: I keep the light on"), lines.map { it.text })
+        assertFalse(lines.hasSingerData)
+    }
+
+    @Test
+    fun `a marker with no room behind it is not a marker`() {
+        // "M:" alone on a line, or "Female" as a lyric — the whitespace the
+        // colon regex requires is what tells a marker from a phrase.
+        val lines = listOf(
+            plain("M:"),
+            plain("Female"),
+            plain("A : spaced wrong"),
+        ).withSingerPrefixes()
+
+        assertEquals(listOf("M:", "Female", "A : spaced wrong"), lines.map { it.text })
     }
 }

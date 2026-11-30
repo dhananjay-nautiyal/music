@@ -150,7 +150,15 @@ import com.music.music.R
 import com.music.music.data.sources.DeviceCodecs
 import com.music.music.data.settings.AudioQuality
 import com.music.music.data.settings.DownloadQuality
+import com.music.music.data.settings.LyricsStyle
 import com.music.music.data.settings.ThemeMode
+import com.music.music.sharedui.resources.Res
+import com.music.music.sharedui.resources.lyrics_option_classic
+import com.music.music.sharedui.resources.lyrics_option_duet
+import com.music.music.sharedui.resources.lyrics_option_imessage
+import com.music.music.sharedui.resources.lyrics_style_title
+import com.music.music.sharedui.resources.singer_labels
+import com.music.music.sharedui.resources.singer_labels_subtitle
 import com.music.music.ui.theme.AccentColor
 import com.music.music.data.stats.Backup
 import com.music.music.playback.AudioCache
@@ -215,6 +223,8 @@ fun SettingsScreen(
     val fullBleedArtwork by AppSettings.fullBleedArtwork.collectAsStateWithLifecycle()
     val legacyMeshGradient by AppSettings.legacyMeshGradient.collectAsStateWithLifecycle()
     val syncedLyrics by AppSettings.syncedLyrics.collectAsStateWithLifecycle()
+    val lyricsStyle by AppSettings.lyricsStyle.collectAsStateWithLifecycle()
+    val singerLabels by AppSettings.singerLabels.collectAsStateWithLifecycle()
     val lyricsSources by AppSettings.lyricsSources.collectAsStateWithLifecycle()
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
@@ -1039,6 +1049,64 @@ fun SettingsScreen(
             // sources are third-party services being reached on the user's
             // connection — which is the part worth being able to narrow.
             if (syncedLyrics) {
+                // Which panel draws the words, so it comes before the rows that
+                // only dress it (blur) or feed it (sources).
+                val lyricsStyleTitle = org.jetbrains.compose.resources.stringResource(Res.string.lyrics_style_title)
+                row(lyricsStyleTitle, "lyrics", "style", "duet", "imessage", "chat", "bubbles") {
+                    SettingsRow(
+                        icon = MusicIcons.LyricsQuote,
+                        title = lyricsStyleTitle,
+                    )
+                    SegmentedControl(
+                        options = listOf(
+                            org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_classic),
+                            org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_imessage),
+                            org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_duet),
+                        ),
+                        selectedIndex = when (lyricsStyle) {
+                            LyricsStyle.IMESSAGE -> 1
+                            LyricsStyle.DUET -> 2
+                            else -> 0
+                        },
+                        onSelect = { index ->
+                            AppSettings.setLyricsStyle(
+                                when (index) {
+                                    1 -> LyricsStyle.IMESSAGE
+                                    2 -> LyricsStyle.DUET
+                                    else -> LyricsStyle.CLASSICAL
+                                },
+                            )
+                        },
+                        modifier = Modifier.padding(
+                            start = TEXT_INSET,
+                            end = ROW_INSET,
+                            bottom = 14.dp,
+                        ),
+                    )
+                }
+                // Only Duet names its singers, so there is nothing to label
+                // while another style is on screen.
+                if (lyricsStyle == LyricsStyle.DUET) {
+                    val singerLabelsTitle = org.jetbrains.compose.resources.stringResource(Res.string.singer_labels)
+                    row(singerLabelsTitle, "lyrics", "duet", "singer", "voices") {
+                        SettingsRow(
+                            icon = Icons.Rounded.Person,
+                            title = singerLabelsTitle,
+                            subtitle = org.jetbrains.compose.resources.stringResource(Res.string.singer_labels_subtitle),
+                            trailing = {
+                                Switch(
+                                    checked = singerLabels,
+                                    onCheckedChange = AppSettings::setSingerLabels,
+                                    colors = SwitchDefaults.colors(
+                                        checkedTrackColor = MaterialTheme.colorScheme.primary,
+                                        checkedBorderColor = MaterialTheme.colorScheme.primary,
+                                    ),
+                                )
+                            },
+                            onClick = { AppSettings.setSingerLabels(!singerLabels) },
+                        )
+                    }
+                }
                 val lyricsBlurTitle = stringResource(R.string.blur_unfocused_lyrics)
                 row(lyricsBlurTitle, "lyrics", "blur") {
                     SettingsRow(

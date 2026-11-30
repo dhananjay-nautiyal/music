@@ -67,5 +67,7 @@ android {
     namespace = "com.music.music.shared"
     // InnerTubeX's AAR metadata requires compileSdk 37 (the same treatment
     // :app already has); AGP 8.13.2 warns and gradle.properties suppresses.
+    // 37 is a minor-release base, so name it 37.0 (see :app).
     compileSdk = 37
+    compileSdkMinor = 0
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -304,12 +305,17 @@ internal fun DuetLyricsView(
                     line.background?.let { background ->
                         DuetBubble(
                             text = {
+                                // Both branches have to be one type for a
+                                // single Text call, and the wipe is an
+                                // AnnotatedString — so the plain branch becomes
+                                // one too rather than losing the highlight.
+                                val words: AnnotatedString = if (isCurrent && background.isWordSynced) {
+                                    sungUpTo(background, clock.longValue)
+                                } else {
+                                    AnnotatedString(background.text)
+                                }
                                 Text(
-                                    text = if (isCurrent && background.isWordSynced) {
-                                        sungUpTo(background, clock.longValue)
-                                    } else {
-                                        background.text
-                                    },
+                                    text = words,
                                     style = BackgroundDuetStyle,
                                     color = Color.White.copy(alpha = if (isCurrent) 0.55f else 0.32f),
                                 )
@@ -392,9 +398,11 @@ private fun DuetBubble(
         else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
     }
     Box(
+        // The row above already puts this bubble on its side with the right
+        // arrangement, so no BoxScope align here — the modifier is built
+        // outside the Box's content lambda, where align does not exist.
         modifier = modifier
             .padding(top = if (background) 3.dp else 0.dp)
-            .align(if (side == 0) Alignment.Start else Alignment.End)
             .clip(shape)
             .background(
                 if (background) {
