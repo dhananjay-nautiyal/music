@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
+import com.music.music.data.lyrics.SingerPrefixes.withSingerPrefixes
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
@@ -269,13 +270,14 @@ object LyricsRepository {
 
     /**
      * Whichever source won, its lines get the same last pass: the answering
-     * vocal split off the lead so it can be drawn under it. Done here rather
-     * than in each parser because most of them write it as a bracket and only
-     * [TtmlLyrics] knows it structurally — [withBackgroundVocals] leaves that
-     * one's own split alone.
+     * vocal split off the lead so it can be drawn under it, and any line-start
+     * singer marker ("M:", "[Singer A]") taken off and turned into a side.
+     * Done here rather than in each parser because most of them write both as
+     * text — only [TtmlLyrics] says either structurally, and
+     * [withBackgroundVocals] leaves that one's own split alone.
      */
     private fun result(source: LyricsSource, lines: List<LyricLine>) =
-        Result(source, lines.withBackgroundVocals())
+        Result(source, lines.withBackgroundVocals().withSingerPrefixes())
 
     /**
      * Longest the lookup will wait to find out which recording this is.

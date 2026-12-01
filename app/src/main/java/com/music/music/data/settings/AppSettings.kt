@@ -460,8 +460,11 @@ object AppSettings {
     /** Positive values delay synced lyrics; negative values bring them forward. */
     val lyricsOffsetMs = MutableStateFlow(0)
 
-    /** Which lyrics rendering style the player uses: the classic panel or iMessage bubbles. */
+    /** Which lyrics rendering style the player uses: the classic panel, iMessage bubbles or duet. */
     val lyricsStyle = MutableStateFlow(LyricsStyle.CLASSICAL)
+
+    /** Whether the duet view writes "Singer A" / "Singer B" where the voice changes. */
+    val singerLabels = MutableStateFlow(true)
 
     /** Soft glow around the player frame; pulses with the music when the PCM tap is on. */
     val edgeGlowEnabled = MutableStateFlow(false)
@@ -948,6 +951,7 @@ object AppSettings {
                 prefs.getString(KEY_LYRICS_STYLE, null) ?: LyricsStyle.CLASSICAL.name,
             )
         }.getOrDefault(LyricsStyle.CLASSICAL)
+        singerLabels.value = prefs.getBoolean(KEY_SINGER_LABELS, true)
         edgeGlowEnabled.value = prefs.getBoolean(KEY_EDGE_GLOW, false)
         edgeGlowColorMode.value = runCatching {
             EdgeGlowColorMode.valueOf(
@@ -1403,6 +1407,11 @@ object AppSettings {
     fun setLyricsStyle(value: LyricsStyle) {
         lyricsStyle.value = value
         prefs.edit().putString(KEY_LYRICS_STYLE, value.name).apply()
+    }
+
+    fun setSingerLabels(value: Boolean) {
+        singerLabels.value = value
+        prefs.edit().putBoolean(KEY_SINGER_LABELS, value).apply()
     }
 
     fun setEdgeGlowEnabled(value: Boolean) {
@@ -2194,6 +2203,7 @@ object AppSettings {
     private const val KEY_LYRICS_BLUR = "lyrics_blur"
     private const val KEY_LYRICS_OFFSET_MS = "lyrics_offset_ms"
     private const val KEY_LYRICS_STYLE = "lyrics_style"
+    private const val KEY_SINGER_LABELS = "singer_labels"
     private const val KEY_EDGE_GLOW = "edge_glow"
     private const val KEY_EDGE_GLOW_COLOR_MODE = "edge_glow_color_mode"
     private const val KEY_FLOATING_OVERLAY = "floating_overlay"

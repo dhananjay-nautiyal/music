@@ -43,7 +43,7 @@ private fun LyricLine.splitTrailingBracket(): LyricLine {
         // the line's end, and the line is both of them.
         return copy(
             text = lead,
-            background = LyricLine(timeMs, backing, sungUntilMs = sungUntilMs),
+            background = LyricLine(timeMs, backing, sungUntilMs = sungUntilMs, isBackground = true),
         )
     }
 
@@ -62,6 +62,7 @@ private fun LyricLine.splitTrailingBracket(): LyricLine {
             timeMs = backingWords.first().startMs,
             text = backing,
             words = backingWords,
+            isBackground = true,
         ),
     )
 }

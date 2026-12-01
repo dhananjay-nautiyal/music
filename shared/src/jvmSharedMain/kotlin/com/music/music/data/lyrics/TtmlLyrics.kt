@@ -150,6 +150,7 @@ object TtmlLyrics {
                 timeMs = it.first().startMs,
                 text = it.joinToString(" ") { word -> word.text },
                 words = it,
+                isBackground = true,
             )
         }
 

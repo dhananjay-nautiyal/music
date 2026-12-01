@@ -122,6 +122,17 @@ data class LyricSyllable(
 enum class LyricAlignment { Start, End }
 
 /**
+ * Whether the whole set of lines says anything about who is singing.
+ *
+ * False for a song no provider named a second voice on — every line then sits
+ * on [LyricAlignment.Start] and a duet view has nothing to lay out, which is
+ * also the point at which it says so rather than drawing one lane forever.
+ * An override that moves a single line to the right counts as data: the
+ * listener has told us there is a second side, and the layout has to honour it.
+ */
+val List<LyricLine>.hasSingerData: Boolean get() = any { it.alignment == LyricAlignment.End }
+
+/**
  * One synced line. [timeMs] is when it starts; a blank [text] is an
  * instrumental stretch — LRC files mark those with a bare timestamp.
  *
@@ -151,7 +162,22 @@ data class LyricLine(
     val alignment: LyricAlignment = LyricAlignment.Start,
     /** Display-only translation: drive its sweep and bloom from the original vocal. */
     val timingSource: LyricLine? = null,
+    /**
+     * True only on a line that *is* the answering vocal — the nested copy a
+     * parent holds in [background] — so a parse that found one says so in the
+     * line itself. Read the nesting, not this, to draw: an entry cached before
+     * this existed deserialises with it false while still hanging off its
+     * lead.
+     */
+    val isBackground: Boolean = false,
 ) {
+    /**
+     * Which of the duet's two voices sings this line: 0 for the first voice
+     * named (A, the left side), 1 for the second (B, the right side). A song
+     * with no singer data at all is all zeroes — see [hasSingerData].
+     */
+    val speaker: Int get() = if (alignment == LyricAlignment.End) 1 else 0
+
     val isGap: Boolean get() = text.isEmpty()
 
     val isWordSynced: Boolean get() = words.isNotEmpty()

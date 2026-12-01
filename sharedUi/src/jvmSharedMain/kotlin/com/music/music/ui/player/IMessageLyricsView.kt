@@ -242,7 +242,7 @@ internal fun IMessageLyricsView(
 }
 
 /** The playing line's text with every character already sung drawn bright. */
-private fun sungUpTo(line: LyricLine, positionMs: Long): AnnotatedString = buildAnnotatedString {
+internal fun sungUpTo(line: LyricLine, positionMs: Long): AnnotatedString = buildAnnotatedString {
     append(line.text)
     val spans = line.wordSpans
     line.words.forEachIndexed { index, word ->

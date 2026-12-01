@@ -40,6 +40,8 @@ enum class LyricsStyle {
     CLASSICAL,
     /** Chat bubbles: one line per bubble, the playing line filled in. */
     IMESSAGE,
+    /** Two voices on two sides of the panel, one bubble per line. */
+    DUET,
 }
 
 /** What the ambient edge glow takes its color from. */

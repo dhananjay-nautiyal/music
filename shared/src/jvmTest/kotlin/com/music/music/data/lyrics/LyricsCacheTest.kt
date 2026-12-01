@@ -1,9 +1,14 @@
 package com.music.music.data.lyrics
 
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -148,5 +153,86 @@ class LyricsCacheTest {
         assertEquals(LyricAlignment.End, line.alignment)
         assertNotNull(line.background)
         assertEquals("echo", line.background?.text)
+    }
+
+    @Test
+    fun `an entry written before isBackground existed still decodes`(): Unit = runBlocking {
+        freshCache()
+        val duet = LyricsRepository.Result(
+            source = LyricsSource.LRCLIB,
+            lines = listOf(
+                LyricLine(timeMs = 1_000, text = "mine", alignment = LyricAlignment.Start),
+                LyricLine(
+                    timeMs = 2_000,
+                    text = "lead",
+                    alignment = LyricAlignment.End,
+                    isBackground = true,
+                    background = LyricLine(timeMs = 2_000, text = "echo", isBackground = true),
+                ),
+            ),
+        )
+        LyricsCache.put("vid8", "T", "A", 200_000, null, duet)
+
+        // Rewrite the stored entry the way the release before isBackground
+        // wrote one: same version, no isBackground key anywhere in it. If the
+        // mirror stopped tolerating the missing field — or the version was
+        // bumped so old entries are dropped — this read comes back null and
+        // every cached track would silently re-fetch.
+        val file = File(directory, "lyrics").listFiles()!!.single()
+        val old = GZIPInputStream(FileInputStream(file)).bufferedReader().use { it.readText() }
+            .replace(Regex(""","isBackground":(?:true|false)"""), "")
+        GZIPOutputStream(FileOutputStream(file)).bufferedWriter().use { it.write(old) }
+        LyricsCache.clearMemoryForTest()
+
+        val restored = LyricsCache.get("vid8", "T", "A", 200_000, null)
+        assertNotNull(restored)
+        val lines = restored.lines
+        assertEquals(2, lines.size)
+        // Everything the old entry carried still reads, and the field it never
+        // wrote falls back to its default rather than failing the decode.
+        assertEquals("mine", lines[0].text)
+        assertFalse(lines[0].isBackground)
+        assertEquals("echo", lines[1].background?.text)
+        assertTrue(lines[1].isBackground)
+    }
+
+    @Test
+    fun `a manual singer choice is stored and applied over the detected side`(): Unit = runBlocking {
+        freshCache()
+        DuetOverrides.clearForTest()
+        DuetOverrides.directory = directory
+        val detected = LyricsRepository.Result(
+            source = LyricsSource.LRCLIB,
+            lines = listOf(
+                LyricLine(timeMs = 1_000, text = "detected left", alignment = LyricAlignment.Start),
+                LyricLine(timeMs = 2_000, text = "detected right", alignment = LyricAlignment.End),
+            ),
+        )
+        LyricsCache.put("vid9", "T", "A", 200_000, null, detected)
+        val cached = LyricsCache.get("vid9", "T", "A", 200_000, null)!!
+
+        // The listener moves line 0 to the right; line 1 has no opinion.
+        DuetOverrides.set("vid9", 0, 1)
+        val applied = DuetOverrides.apply(cached.lines, "vid9")
+
+        assertEquals(LyricAlignment.End, applied[0].alignment)
+        // An override is per line: untouched lines keep their detection.
+        assertEquals(LyricAlignment.End, applied[1].alignment)
+        assertEquals(1, DuetOverrides.sideFor("vid9", 0))
+        assertTrue(DuetOverrides.hasOverrides("vid9"))
+        // Another track is not dragged along by this one's picks.
+        assertEquals(
+            listOf(LyricAlignment.Start, LyricAlignment.End),
+            DuetOverrides.apply(cached.lines, "other-track").map { it.alignment },
+        )
+
+        DuetOverrides.reset("vid9")
+        assertFalse(DuetOverrides.hasOverrides("vid9"))
+        assertEquals(
+            listOf(LyricAlignment.Start, LyricAlignment.End),
+            DuetOverrides.apply(cached.lines, "vid9").map { it.alignment },
+        )
+        DuetOverrides.directory = null
+        DuetOverrides.clearForTest()
     }
 }

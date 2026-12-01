@@ -298,6 +298,7 @@ import com.music.music.sharedui.resources.spotify_logo
 import com.music.music.data.model.withoutRepeatsOf
 import com.music.music.data.settings.AutomixPerformanceMode
 import com.music.music.data.settings.LastPlayerScreen
+import com.music.music.data.settings.LyricsStyle
 import com.music.music.data.settings.SmartAnalysis
 import com.music.music.data.settings.TrackAnalysisState
 import com.music.music.data.settings.TransitionWindow
@@ -5835,6 +5836,55 @@ private fun DesktopSettingsScreen(
                             subtitle = DesktopTranslationSetting.describe(translationLanguage),
                             onClick = onOpenTranslationLanguage,
                         )
+                        // Which panel draws the words, pickable directly rather
+                        // than cycled like the quick toggle on the player.
+                        var lyricsStyleMenuOpen by remember { mutableStateOf(false) }
+                        val lyricsStyle by DesktopPlayerSettings.lyricsStyle.collectAsState()
+                        Box {
+                            SettingsRow(
+                                MusicIcons.LyricsQuote,
+                                DesktopStrings["lyrics_style_title", "Lyrics style"],
+                                when (lyricsStyle) {
+                                    LyricsStyle.IMESSAGE -> DesktopStrings["lyrics_style_imessage", "iMessage lyrics"]
+                                    LyricsStyle.DUET -> DesktopStrings["lyrics_style_duet", "Duet lyrics"]
+                                    else -> DesktopStrings["lyrics_style_classic", "Classic lyrics"]
+                                },
+                            ) { lyricsStyleMenuOpen = true }
+                            DropdownMenu(
+                                lyricsStyleMenuOpen,
+                                onDismissRequest = { lyricsStyleMenuOpen = false },
+                            ) {
+                                listOf(
+                                    LyricsStyle.CLASSICAL to DesktopStrings["lyrics_style_classic", "Classic lyrics"],
+                                    LyricsStyle.IMESSAGE to DesktopStrings["lyrics_style_imessage", "iMessage lyrics"],
+                                    LyricsStyle.DUET to DesktopStrings["lyrics_style_duet", "Duet lyrics"],
+                                ).forEach { (style, label) ->
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        trailingIcon = if (lyricsStyle == style) {
+                                            { Icon(MusicIcons.Check, contentDescription = null) }
+                                        } else {
+                                            null
+                                        },
+                                        onClick = {
+                                            DesktopPlayerSettings.setLyricsStyle(style)
+                                            lyricsStyleMenuOpen = false
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        // Only Duet names its singers, so there is nothing to
+                        // label while another style is on screen.
+                        if (lyricsStyle == LyricsStyle.DUET) {
+                            val singerLabels by DesktopPlayerSettings.singerLabels.collectAsState()
+                            SettingsToggle(
+                                DesktopStrings["singer_labels", "Singer labels"],
+                                DesktopStrings["singer_labels_subtitle", "Shows which side each singer is on"],
+                                singerLabels,
+                                DesktopPlayerSettings::setSingerLabels,
+                            )
+                        }
                     }
                 }
             }
