@@ -548,6 +548,14 @@
     <string name="replay_genre_start">Zusammen prägten </string>
     <string name="replay_habits_middle"> aus </string>
     <string name="replay_habits_start">Du hast </string>
+    <string name="replay_streak_start">Du bist auf einer</string>
+    <string name="replay_streak_end">Hör-Serie.</string>
+    <string name="replay_clock_start">Du hörst am meisten gegen</string>
+    <string name="replay_clock_no_peak">zu jeder Tageszeit</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s-Tag</item>
+        <item quantity="other">%1$s-Tage</item>
+    </plurals>
     <string name="replay_hours_across">%1$s Stunden</string>
     <string name="replay_intro_end"> ist bereit.</string>
     <string name="replay_intro_start">Dein </string>

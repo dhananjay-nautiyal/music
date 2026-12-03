@@ -188,12 +188,14 @@ class LyricsCacheTest {
         assertNotNull(restored)
         val lines = restored.lines
         assertEquals(2, lines.size)
-        // Everything the old entry carried still reads, and the field it never
-        // wrote falls back to its default rather than failing the decode.
+        // Everything the old entry carried still reads; the field it never
+        // wrote falls back to its default rather than failing the decode —
+        // an entry from before the duet work can't know which line was the
+        // answering vocal, it just keeps hanging off its lead as before.
         assertEquals("mine", lines[0].text)
         assertFalse(lines[0].isBackground)
         assertEquals("echo", lines[1].background?.text)
-        assertTrue(lines[1].isBackground)
+        assertFalse(lines[1].isBackground)
     }
 
     @Test

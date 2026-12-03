@@ -100,6 +100,7 @@
     <string name="lyrics_style_classic">Classic lyrics</string>
     <string name="lyrics_style_duet">Duet lyrics</string>
     <string name="lyrics_style_imessage">iMessage lyrics</string>
+    <string name="lyrics_style_karaoke">Karaoke lyrics</string>
     <string name="lyrics_style_title">Lyrics style</string>
     <string name="lyrics_translated_to">Translated to %1$s</string>
     <string name="lyrics_translation_unavailable">Translation is unavailable right now</string>

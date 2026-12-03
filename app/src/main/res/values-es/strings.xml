@@ -561,6 +561,14 @@
     <string name="replay_genre_start">En conjunto, </string>
     <string name="replay_habits_middle"> de </string>
     <string name="replay_habits_start">Exploraste </string>
+    <string name="replay_streak_start">Llevas una racha de</string>
+    <string name="replay_streak_end">escuchando.</string>
+    <string name="replay_clock_start">Escuchas más a eso de las</string>
+    <string name="replay_clock_no_peak">a cualquier hora del día</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s día</item>
+        <item quantity="other">%1$s días</item>
+    </plurals>
     <string name="replay_hours_across">%1$s horas</string>
     <string name="replay_intro_end"> ya está listo.</string>
     <string name="replay_intro_start">Tu </string>

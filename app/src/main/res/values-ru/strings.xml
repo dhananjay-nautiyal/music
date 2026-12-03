@@ -568,6 +568,14 @@
     <string name="replay_genre_start">Вместе </string>
     <string name="replay_habits_middle"> из </string>
     <string name="replay_habits_start">Вы исследовали </string>
+    <string name="replay_streak_start">У вас серия из</string>
+    <string name="replay_streak_end">прослушиваний подряд.</string>
+    <string name="replay_clock_start">Чаще всего вы слушаете около</string>
+    <string name="replay_clock_no_peak">в любое время дня</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s день</item>
+        <item quantity="other">%1$s дней</item>
+    </plurals>
     <string name="replay_hours_across">%1$s часов</string>
     <string name="replay_intro_end"> готов.</string>
     <string name="replay_intro_start">Ваш </string>

@@ -533,6 +533,14 @@
     <string name="replay_genre_start">合わせて、</string>
     <string name="replay_habits_middle">、そのきっかけは</string>
     <string name="replay_habits_start">あなたが探求したのは</string>
+    <string name="replay_streak_start">あなたは</string>
+    <string name="replay_streak_end">連続で聴いています。</string>
+    <string name="replay_clock_start">あなたが最も聴くのは</string>
+    <string name="replay_clock_no_peak">一日中どの時間帯でも</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s日</item>
+        <item quantity="other">%1$s日</item>
+    </plurals>
     <string name="replay_hours_across">%1$s時間</string>
     <string name="replay_intro_end">の準備ができました。</string>
     <string name="replay_intro_start">あなたの</string>

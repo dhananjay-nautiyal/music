@@ -535,6 +535,14 @@
     <string name="replay_genre_start">總的來說，</string>
     <string name="replay_habits_middle"> 來自 </string>
     <string name="replay_habits_start">你探索了 </string>
+    <string name="replay_streak_start">你已經連續</string>
+    <string name="replay_streak_end">保持聆聽。</string>
+    <string name="replay_clock_start">你最常聽歌的時間是</string>
+    <string name="replay_clock_no_peak">一天中的每個時段</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s 天</item>
+        <item quantity="other">%1$s 天</item>
+    </plurals>
     <string name="replay_hours_across">%1$s 小時</string>
     <string name="replay_intro_end"> 已準備就緒。</string>
     <string name="replay_intro_start">你的 </string>

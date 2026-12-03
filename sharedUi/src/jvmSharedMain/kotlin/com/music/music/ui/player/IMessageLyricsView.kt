@@ -135,18 +135,7 @@ internal fun IMessageLyricsView(
     }
 
     if (lines.isEmpty()) {
-        val empty = modifier.revealLyricsControlsOnTap(!controlsOpen, onRevealControls)
-        if (looking) {
-            LyricsSkeleton(empty)
-        } else {
-            Box(empty, contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(Res.string.no_lyrics_for_track),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.6f),
-                )
-            }
-        }
+        LyricsEmptyState(modifier, controlsOpen, onRevealControls, looking)
         return
     }
 
@@ -172,71 +161,116 @@ internal fun IMessageLyricsView(
             if (line.isGap) return@itemsIndexed
             val isCurrent = index == activeIndex
             val sung = isSynced && activeIndex >= 0 && index < activeIndex
-            val alpha = when {
-                isCurrent -> 1f
-                sung -> 0.32f
-                else -> 0.55f
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = if (isCurrent) Arrangement.End else Arrangement.Start,
+            IMessageLine(
+                line = line,
+                subLine = subLines?.getOrNull(index),
+                isCurrent = isCurrent,
+                alpha = when {
+                    isCurrent -> 1f
+                    sung -> 0.32f
+                    else -> 0.55f
+                },
+                positionMs = clock.longValue,
+                seekable = isSynced && line.timeMs > 0L,
+                onSeekToLine = onSeekToLine,
+            )
+        }
+    }
+}
+
+/**
+ * One line's bubble: the tail sits on the side the bubble is anchored to, the
+ * way a sent message's does — a small thing, but it is what makes the stack
+ * read as a conversation rather than as cards.
+ */
+@Composable
+private fun IMessageLine(
+    line: LyricLine,
+    subLine: LyricLine?,
+    isCurrent: Boolean,
+    alpha: Float,
+    positionMs: Long,
+    seekable: Boolean,
+    onSeekToLine: (Long) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isCurrent) Arrangement.End else Arrangement.Start,
+    ) {
+        val shape = if (isCurrent) {
+            RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp)
+        } else {
+            RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 4.dp, bottomEnd = 18.dp)
+        }
+        Column(modifier = Modifier.weight(1f, fill = false)) {
+            Box(
+                modifier = Modifier
+                    .clip(shape)
+                    .background(
+                        if (isCurrent) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            Color.White.copy(alpha = 0.09f)
+                        },
+                    )
+                    .clickable(enabled = seekable) { onSeekToLine(line.timeMs) }
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
             ) {
-                // The tail sits on the side the bubble is anchored to, the way
-                // a sent message's does — a small thing, but it is what makes
-                // the stack read as a conversation rather than as cards.
-                val shape = if (isCurrent) {
-                    RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 4.dp)
-                } else {
-                    RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 4.dp, bottomEnd = 18.dp)
-                }
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    Box(
-                        modifier = Modifier
-                            .clip(shape)
-                            .background(
-                                if (isCurrent) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    Color.White.copy(alpha = 0.09f)
-                                },
-                            )
-                            .clickable(enabled = isSynced && line.timeMs > 0L) {
-                                onSeekToLine(line.timeMs)
-                            }
-                            .padding(horizontal = 14.dp, vertical = 9.dp),
-                    ) {
-                        Column {
-                            if (isCurrent && line.isWordSynced) {
-                                // Read here rather than in a draw block: the
-                                // wipe is an AnnotatedString, which can only be
-                                // rebuilt in composition, and only this one
-                                // bubble pays for it.
-                                Text(
-                                    text = sungUpTo(line, clock.longValue),
-                                    style = CurrentBubbleStyle,
-                                    color = Color.White.copy(alpha = 0.45f),
-                                )
-                            } else {
-                                Text(
-                                    text = line.text,
-                                    style = if (isCurrent) CurrentBubbleStyle else BubbleStyle,
-                                    color = Color.White.copy(alpha = alpha),
-                                )
-                            }
-                            subLines?.getOrNull(index)?.text
-                                ?.takeIf { it.isNotBlank() && it != line.text }
-                                ?.let { sub ->
-                                    Text(
-                                        text = sub,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = if (isCurrent) 0.75f else 0.4f),
-                                        modifier = Modifier.padding(top = 3.dp),
-                                    )
-                                }
-                        }
+                Column {
+                    if (isCurrent && line.isWordSynced) {
+                        // Read here rather than in a draw block: the wipe is an
+                        // AnnotatedString, which can only be rebuilt in
+                        // composition, and only this one bubble pays for it.
+                        Text(
+                            text = sungUpTo(line, positionMs),
+                            style = CurrentBubbleStyle,
+                            color = Color.White.copy(alpha = 0.45f),
+                        )
+                    } else {
+                        Text(
+                            text = line.text,
+                            style = if (isCurrent) CurrentBubbleStyle else BubbleStyle,
+                            color = Color.White.copy(alpha = alpha),
+                        )
                     }
+                    subLine?.text
+                        ?.takeIf { it.isNotBlank() && it != line.text }
+                        ?.let { sub ->
+                            Text(
+                                text = sub,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = if (isCurrent) 0.75f else 0.4f),
+                                modifier = Modifier.padding(top = 3.dp),
+                            )
+                        }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The empty panel: a skeleton while a lookup is still in flight, the plain
+ * "nothing here" line once it has come back with nothing. Shared with the
+ * duet view, which answers the same two questions the same way.
+ */
+@Composable
+internal fun LyricsEmptyState(
+    modifier: Modifier,
+    controlsOpen: Boolean,
+    onRevealControls: () -> Unit,
+    looking: Boolean,
+) {
+    val empty = modifier.revealLyricsControlsOnTap(!controlsOpen, onRevealControls)
+    if (looking) {
+        LyricsSkeleton(empty)
+    } else {
+        Box(empty, contentAlignment = Alignment.Center) {
+            Text(
+                text = stringResource(Res.string.no_lyrics_for_track),
+                style = MaterialTheme.typography.titleMedium,
+                color = Color.White.copy(alpha = 0.6f),
+            )
         }
     }
 }

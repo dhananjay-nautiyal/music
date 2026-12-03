@@ -765,6 +765,14 @@
     <string name="replay_genre_start">Together, </string>
     <string name="replay_habits_middle"> from </string>
     <string name="replay_habits_start">You explored </string>
+    <string name="replay_streak_start">You\'ve been on a</string>
+    <string name="replay_streak_end">listening streak.</string>
+    <string name="replay_clock_start">You listen most around</string>
+    <string name="replay_clock_no_peak">all hours of the day</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s-day</item>
+        <item quantity="other">%1$s-day</item>
+    </plurals>
     <string name="replay_hours_across">%1$s hours</string>
     <string name="replay_intro_end"> is ready.</string>
     <string name="replay_intro_start">Your </string>

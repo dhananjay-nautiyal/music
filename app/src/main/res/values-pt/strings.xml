@@ -513,6 +513,14 @@
     <string name="replay_genre_start">Juntos, </string>
     <string name="replay_habits_middle"> de </string>
     <string name="replay_habits_start">Você explorou </string>
+    <string name="replay_streak_start">Você está em uma sequência de</string>
+    <string name="replay_streak_end">de audição.</string>
+    <string name="replay_clock_start">Você ouve mais por volta das</string>
+    <string name="replay_clock_no_peak">a qualquer hora do dia</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s dia</item>
+        <item quantity="other">%1$s dias</item>
+    </plurals>
     <string name="replay_hours_across">%1$s horas</string>
     <string name="replay_intro_end"> está pronto.</string>
     <string name="replay_intro_start">Seu </string>

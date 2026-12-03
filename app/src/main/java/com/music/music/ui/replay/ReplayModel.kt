@@ -174,6 +174,23 @@ fun ReplaySummary.storyHeadline(context: Context, page: ReplayStoryPage): List<H
         context.replayCount(distinctArtists, R.plurals.replay_artist_count) to true,
         "." to false,
     )
+    ReplayStoryPage.STREAK -> runs(
+        context.getString(R.string.replay_streak_start) to false,
+        " " to false,
+        context.resources.getQuantityString(
+            R.plurals.replay_streak_unit,
+            currentStreak,
+            grouped(currentStreak.toLong()),
+        ) to true,
+        " " to false,
+        context.getString(R.string.replay_streak_end) to false,
+    )
+    ReplayStoryPage.CLOCK -> runs(
+        context.getString(R.string.replay_clock_start) to false,
+        " " to false,
+        (peakHour?.let { formatHour(context, it) } ?: context.getString(R.string.replay_clock_no_peak)) to true,
+        "." to false,
+    )
     ReplayStoryPage.SUMMARY -> runs(
         context.getString(R.string.replay_summary_start) to false,
         " " to false,
@@ -213,6 +230,8 @@ fun ReplaySummary.storyArtwork(page: ReplayStoryPage): String? {
         ReplayStoryPage.SONGS -> songs.firstOrNull()?.song?.thumbnailUrl
         ReplayStoryPage.ARTISTS -> artists.firstOrNull()?.artworkUrl
         ReplayStoryPage.ALBUMS -> albums.firstOrNull()?.artworkUrl
+        // Streak and Clock are about behaviour, not a single record — pool artwork.
+        ReplayStoryPage.STREAK, ReplayStoryPage.CLOCK -> null
         else -> null
     }
     if (pinned != null) return pinned
@@ -242,12 +261,14 @@ fun storyHue(page: ReplayStoryPage): Float = when (page) {
     ReplayStoryPage.ALBUMS -> 195f
     ReplayStoryPage.GENRES -> 240f
     ReplayStoryPage.HABITS -> 285f
+    ReplayStoryPage.STREAK -> 330f
+    ReplayStoryPage.CLOCK -> 15f
     ReplayStoryPage.SUMMARY -> 325f
 }
 
 /** Which page of the story view something opens onto. */
 enum class ReplayStoryPage {
-    INTRO, MINUTES, ARTISTS, SONGS, ALBUMS, GENRES, HABITS, SUMMARY;
+    INTRO, MINUTES, ARTISTS, SONGS, ALBUMS, GENRES, HABITS, STREAK, CLOCK, SUMMARY;
 
     companion object {
         val ordered: List<ReplayStoryPage> = entries
