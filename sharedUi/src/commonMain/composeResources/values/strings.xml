@@ -88,6 +88,7 @@
     <string name="lyrics_option_classic">Classic</string>
     <string name="lyrics_option_duet">Duet</string>
     <string name="lyrics_option_imessage">iMessage</string>
+    <string name="lyrics_option_karaoke">Karaoke</string>
     <string name="lyrics_provider_current">Current provider</string>
     <string name="lyrics_provider_fetching">Fetching lyrics…</string>
     <string name="lyrics_provider_found">Lyrics found · Tap to use</string>
