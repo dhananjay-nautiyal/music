@@ -5847,6 +5847,7 @@ private fun DesktopSettingsScreen(
                                 when (lyricsStyle) {
                                     LyricsStyle.IMESSAGE -> DesktopStrings["lyrics_style_imessage", "iMessage lyrics"]
                                     LyricsStyle.DUET -> DesktopStrings["lyrics_style_duet", "Duet lyrics"]
+                                    LyricsStyle.KARAOKE -> DesktopStrings["lyrics_style_karaoke", "Karaoke lyrics"]
                                     else -> DesktopStrings["lyrics_style_classic", "Classic lyrics"]
                                 },
                             ) { lyricsStyleMenuOpen = true }
@@ -5858,6 +5859,7 @@ private fun DesktopSettingsScreen(
                                     LyricsStyle.CLASSICAL to DesktopStrings["lyrics_style_classic", "Classic lyrics"],
                                     LyricsStyle.IMESSAGE to DesktopStrings["lyrics_style_imessage", "iMessage lyrics"],
                                     LyricsStyle.DUET to DesktopStrings["lyrics_style_duet", "Duet lyrics"],
+                                    LyricsStyle.KARAOKE to DesktopStrings["lyrics_style_karaoke", "Karaoke lyrics"],
                                 ).forEach { (style, label) ->
                                     DropdownMenuItem(
                                         text = { Text(label) },

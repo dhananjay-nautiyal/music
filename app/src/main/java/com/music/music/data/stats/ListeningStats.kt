@@ -578,6 +578,35 @@ object ListeningStats {
                 }
 
             val busiest = days.entries.maxByOrNull { it.value }
+            
+            // Compute listening streaks: consecutive days with any listening.
+            val sortedDays = days.keys.sorted()
+            var currentStreak = 0
+            var longestStreak = 0
+            var tempStreak = 0
+            
+            if (sortedDays.isNotEmpty()) {
+                val todayStr = today.toString()
+                tempStreak = 1
+                for (i in 1 until sortedDays.size) {
+                    val prev = java.time.LocalDate.parse(sortedDays[i - 1])
+                    val curr = java.time.LocalDate.parse(sortedDays[i])
+                    if (curr == prev.plusDays(1)) {
+                        tempStreak++
+                    } else {
+                        longestStreak = maxOf(longestStreak, tempStreak)
+                        tempStreak = 1
+                    }
+                }
+                longestStreak = maxOf(longestStreak, tempStreak)
+                
+                // Current streak: days ending today or yesterday.
+                val lastDay = java.time.LocalDate.parse(sortedDays.last())
+                if (lastDay == today || lastDay == today.minusDays(1)) {
+                    currentStreak = tempStreak
+                }
+            }
+            
             return ReplaySummary(
                 period = period,
                 label = period.label(today),
@@ -594,6 +623,8 @@ object ListeningStats {
                 distinctArtists = artists.size,
                 distinctAlbums = albums.size,
                 since = earliest,
+                currentStreak = currentStreak,
+                longestStreak = longestStreak,
             )
         }
     }
@@ -806,6 +837,10 @@ data class ReplaySummary(
     val distinctAlbums: Int,
     /** The earliest month with anything in it, `YYYY-MM`. */
     val since: String?,
+    /** Current listening streak: consecutive days with any listening. */
+    val currentStreak: Int,
+    /** Longest streak within this period. */
+    val longestStreak: Int,
 ) {
     val minutes: Long get() = totalMs / 60_000
     val hours: Long get() = totalMs / 3_600_000

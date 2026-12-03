@@ -42,6 +42,8 @@ enum class LyricsStyle {
     IMESSAGE,
     /** Two voices on two sides of the panel, one bubble per line. */
     DUET,
+    /** Karaoke-style: words revealed just before they're sung. */
+    KARAOKE,
 }
 
 /** What the ambient edge glow takes its color from. */
