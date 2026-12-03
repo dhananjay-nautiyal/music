@@ -138,7 +138,8 @@ private fun drawCard(
             drawLeaderboard(canvas, context, type, summary.albumRows(CARD_ROWS), covers, top, false)
         ReplayStoryPage.GENRES -> drawBigList(canvas, context, type, summary.genreRows(CARD_ROWS), top)
         ReplayStoryPage.HABITS -> drawHabits(canvas, context, type, summary, top)
-        ReplayStoryPage.SUMMARY -> drawRecap(canvas, context, type, summary, top)
+        ReplayStoryPage.STREAK, ReplayStoryPage.CLOCK, ReplayStoryPage.SUMMARY ->
+            drawRecap(canvas, context, type, summary, top)
     }
 }
 

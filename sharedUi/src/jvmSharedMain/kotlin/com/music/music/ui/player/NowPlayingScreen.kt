@@ -2218,6 +2218,17 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
                                     onSeekToLine = seekToLyric,
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                            } else if (lyricsStyle == LyricsStyle.KARAOKE) {
+                                KaraokeLyricsView(
+                                    lines = lyrics.orEmpty(),
+                                    subLines = lyricsTranslation.subLines,
+                                    trackKey = song.videoId,
+                                    playhead = lyricsPlayhead,
+                                    looking = !lyricsUnavailable,
+                                    isPlaying = isPlaying && position.advancing,
+                                    onSeekToLine = seekToLyric,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             } else {
                                 LyricsPanel(
                                     lines = lyrics.orEmpty(),
@@ -3553,6 +3564,21 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
                                 )
                             } else if (lyricsStyle == LyricsStyle.DUET) {
                                 DuetLyricsView(
+                                    lines = lyrics.orEmpty(),
+                                    subLines = lyricsTranslation.subLines,
+                                    trackKey = song.videoId,
+                                    playhead = lyricsPlayhead,
+                                    looking = !lyricsUnavailable,
+                                    isPlaying = isPlaying && position.advancing,
+                                    active = lyricsPanelVisible,
+                                    onSeekToLine = seekToLyric,
+                                    controlsOpen = lyricsControlsOpen,
+                                    onRevealControls = { lyricsControlsOpen = true },
+                                    onScrollingChange = { lyricsScrolling = it },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else if (lyricsStyle == LyricsStyle.KARAOKE) {
+                                KaraokeLyricsView(
                                     lines = lyrics.orEmpty(),
                                     subLines = lyricsTranslation.subLines,
                                     trackKey = song.videoId,
