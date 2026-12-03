@@ -475,6 +475,8 @@ private fun StoryPage(
                         Leaderboard(headline, summary.albumRows(STORY_ROWS), circular = false)
                     ReplayStoryPage.GENRES -> Genres(summary, headline)
                     ReplayStoryPage.HABITS -> Habits(summary, headline)
+                    ReplayStoryPage.STREAK -> Streak(summary, headline)
+                    ReplayStoryPage.CLOCK -> Clock(summary, headline)
                     ReplayStoryPage.SUMMARY -> Recap(summary, headline)
                 }
             }
@@ -890,6 +892,104 @@ private fun ArtworkCollage(summary: ReplaySummary, modifier: Modifier = Modifier
                 modifier = Modifier.offset(x = w * position.first, y = h * position.second),
                 elevated = true,
             )
+        }
+    }
+}
+
+/**
+ * Listening streak card: big streak number and fire emoji.
+ */
+@Composable
+private fun Streak(summary: ReplaySummary, headline: List<HeadlineRun>) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        Headline(headline)
+        Spacer(Modifier.height(32.dp))
+        // Large centered streak display
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 32.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = "🔥",
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = 90.sp,
+                    modifier = Modifier.padding(bottom = 16.dp),
+                )
+                Text(
+                    text = "${summary.currentStreak}",
+                    style = MaterialTheme.typography.displayLarge,
+                    fontSize = 68.sp,
+                    fontWeight = FontWeight.W800,
+                    color = Color.White,
+                )
+                if (summary.longestStreak > summary.currentStreak) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = "Best: ${summary.longestStreak} days",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.W500,
+                        color = Color.White.copy(alpha = 0.6f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Listening clock card: hourly heatmap showing peak listening time.
+ */
+@Composable
+private fun Clock(summary: ReplaySummary, headline: List<HeadlineRun>) {
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
+        Headline(headline)
+        Spacer(Modifier.height(32.dp))
+        // Circular clock visualization
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(280.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // Simple hourly bar chart
+                val maxMs = summary.hourOfDay.maxOrNull() ?: 1L
+                summary.hourOfDay.chunked(6).forEachIndexed { rowIndex, chunk ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    ) {
+                        chunk.forEachIndexed { colIndex, ms ->
+                            val hour = rowIndex * 6 + colIndex
+                            val isPeak = hour == summary.peakHour
+                            val alpha = if (ms > 0) {
+                                0.3f + (ms.toFloat() / maxMs) * 0.7f
+                            } else {
+                                0.1f
+                            }
+                            Box(
+                                Modifier
+                                    .size(width = 48.dp, height = if (isPeak) 46.dp else 36.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(Color.White.copy(alpha = alpha)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = "%02d".format(hour),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    fontWeight = if (isPeak) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (alpha > 0.5f) Color.Black else Color.White,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

@@ -57,9 +57,9 @@ object SingerPrefixes {
         return null
     }
 
-    /** `A` and `Male` for the left, `B` and `Female` for the right. */
+    /** `A`, `M` and `Male` for the left, `B`, `F` and `Female` for the right. */
     private fun speakerOf(named: String): Int = when (named.uppercase()) {
-        "B", "FEMALE", "SINGER B" -> 1
+        "B", "F", "FEMALE", "SINGER B" -> 1
         else -> 0
     }
 

@@ -577,6 +577,14 @@
     <string name="replay_genre_start">Birlikte, </string>
     <string name="replay_habits_middle"> kaynağından </string>
     <string name="replay_habits_start">Keşfettin: </string>
+    <string name="replay_streak_start">Üst üste</string>
+    <string name="replay_streak_end">dinliyorsun.</string>
+    <string name="replay_clock_start">En çok şu saatlerde dinliyorsun:</string>
+    <string name="replay_clock_no_peak">günün her saati</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s gün</item>
+        <item quantity="other">%1$s gün</item>
+    </plurals>
     <string name="replay_hours_across">%1$s saat</string>
     <string name="replay_intro_end"> hazır.</string>
     <string name="replay_intro_start">Senin </string>

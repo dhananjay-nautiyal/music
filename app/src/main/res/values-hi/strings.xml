@@ -548,6 +548,14 @@
     <string name="replay_genre_start">मिलकर, </string>
     <string name="replay_habits_middle"> में से </string>
     <string name="replay_habits_start">आपने एक्सप्लोर किया </string>
+    <string name="replay_streak_start">आप लगातार</string>
+    <string name="replay_streak_end">सुनने की लय पर हैं।</string>
+    <string name="replay_clock_start">आप सबसे ज़्यादा सुनते हैं लगभग</string>
+    <string name="replay_clock_no_peak">दिन के हर घंटे</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s दिन</item>
+        <item quantity="other">%1$s दिन</item>
+    </plurals>
     <string name="replay_hours_across">%1$s घंटे</string>
     <string name="replay_intro_end"> तैयार है।</string>
     <string name="replay_intro_start">आपका </string>

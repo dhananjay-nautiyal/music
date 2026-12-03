@@ -570,6 +570,14 @@
     <string name="replay_genre_start">Cùng nhau, </string>
     <string name="replay_habits_middle"> từ </string>
     <string name="replay_habits_start">Bạn đã khám phá </string>
+    <string name="replay_streak_start">Bạn đang có chuỗi</string>
+    <string name="replay_streak_end">nghe nhạc liên tiếp.</string>
+    <string name="replay_clock_start">Bạn nghe nhiều nhất vào khoảng</string>
+    <string name="replay_clock_no_peak">mọi giờ trong ngày</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s ngày</item>
+        <item quantity="other">%1$s ngày</item>
+    </plurals>
     <string name="replay_hours_across">%1$s giờ</string>
     <string name="replay_intro_end"> đã sẵn sàng.</string>
     <string name="replay_intro_start">Bản tóm tắt </string>

@@ -561,6 +561,14 @@
     <string name="replay_genre_start">รวมกันแล้ว </string>
     <string name="replay_habits_middle"> จาก </string>
     <string name="replay_habits_start">คุณได้สำรวจ </string>
+    <string name="replay_streak_start">คุณฟังต่อเนื่อง</string>
+    <string name="replay_streak_end">ติดต่อกันแล้ว</string>
+    <string name="replay_clock_start">คุณฟังมากที่สุดช่วง</string>
+    <string name="replay_clock_no_peak">ทุกช่วงเวลาของวัน</string>
+    <plurals name="replay_streak_unit">
+        <item quantity="one">%1$s วัน</item>
+        <item quantity="other">%1$s วัน</item>
+    </plurals>
     <string name="replay_hours_across">%1$s ชั่วโมง</string>
     <string name="replay_intro_end"> พร้อมแล้ว</string>
     <string name="replay_intro_start">Replay ของคุณ</string>

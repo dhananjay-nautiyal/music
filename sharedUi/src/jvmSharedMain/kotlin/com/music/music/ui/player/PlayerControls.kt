@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Duo
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.MicExternalOn
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PictureInPicture
 import androidx.compose.material3.CircularProgressIndicator
@@ -679,6 +680,7 @@ internal fun PlayerQuickToggleRow(
                 icon = when (lyricsStyle) {
                     LyricsStyle.IMESSAGE -> Icons.Rounded.Forum
                     LyricsStyle.DUET -> Icons.Rounded.Duo
+                    LyricsStyle.KARAOKE -> Icons.Rounded.MicExternalOn
                     else -> MusicIcons.LyricsQuote
                 },
                 // The state, not the action: which style is showing is the
@@ -687,15 +689,17 @@ internal fun PlayerQuickToggleRow(
                     when (lyricsStyle) {
                         LyricsStyle.IMESSAGE -> Res.string.lyrics_style_imessage
                         LyricsStyle.DUET -> Res.string.lyrics_style_duet
+                        LyricsStyle.KARAOKE -> Res.string.lyrics_style_karaoke
                         else -> Res.string.lyrics_style_classic
                     },
                 ),
-                // Around the three of them, back to where it started.
+                // Around the four of them, back to where it started.
                 onClick = {
                     PlayerSettings.setLyricsStyle(
                         when (lyricsStyle) {
                             LyricsStyle.CLASSICAL -> LyricsStyle.IMESSAGE
                             LyricsStyle.IMESSAGE -> LyricsStyle.DUET
+                            LyricsStyle.DUET -> LyricsStyle.KARAOKE
                             else -> LyricsStyle.CLASSICAL
                         },
                     )

@@ -51,7 +51,6 @@ import com.music.music.sharedui.resources.Res
 import com.music.music.sharedui.resources.lyrics_style_duet
 import com.music.music.sharedui.resources.move_to_left
 import com.music.music.sharedui.resources.move_to_right
-import com.music.music.sharedui.resources.no_lyrics_for_track
 import com.music.music.sharedui.resources.no_singer_info
 import com.music.music.sharedui.resources.reset_singers
 import com.music.music.sharedui.resources.singer_a
@@ -170,18 +169,7 @@ internal fun DuetLyricsView(
     }
 
     if (shown.isEmpty()) {
-        val empty = modifier.revealLyricsControlsOnTap(!controlsOpen, onRevealControls)
-        if (looking) {
-            LyricsSkeleton(empty)
-        } else {
-            Box(empty, contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(Res.string.no_lyrics_for_track),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White.copy(alpha = 0.6f),
-                )
-            }
-        }
+        LyricsEmptyState(modifier, controlsOpen, onRevealControls, looking)
         return
     }
 
@@ -204,163 +192,218 @@ internal fun DuetLyricsView(
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
         if (!duet) {
-            item(key = "$trackKey-hint") {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.no_singer_info),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = Color.White.copy(alpha = 0.5f),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(Color.White.copy(alpha = 0.07f))
-                            .padding(horizontal = 13.dp, vertical = 5.dp),
-                    )
-                }
-            }
+            item(key = "$trackKey-hint") { DuetHintChip() }
         }
         itemsIndexed(shown, key = { index, _ -> "$trackKey-$index" }) { index, line ->
             if (line.isGap) return@itemsIndexed
-            val isCurrent = index == activeIndex
-            val sung = isSynced && activeIndex >= 0 && index < activeIndex
-            val alpha = when {
-                isCurrent -> 1f
-                sung -> 0.32f
-                else -> 0.55f
+            DuetLine(
+                index = index,
+                line = line,
+                shown = shown,
+                subLine = subLines?.getOrNull(index),
+                trackKey = trackKey,
+                duet = duet,
+                singerLabels = singerLabels,
+                isCurrent = index == activeIndex,
+                isSynced = isSynced,
+                alpha = when {
+                    index == activeIndex -> 1f
+                    isSynced && activeIndex >= 0 && index < activeIndex -> 0.32f
+                    else -> 0.55f
+                },
+                positionMs = clock.longValue,
+                menuLine = menuLine,
+                hasPicks = picked[trackKey]?.isNotEmpty() == true,
+                onSeekToLine = onSeekToLine,
+                onMenuLineChange = { menuLine = it },
+            )
+        }
+    }
+}
+
+/** The chip that says the song never named a second voice. */
+@Composable
+private fun DuetHintChip() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 2.dp),
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = stringResource(Res.string.no_singer_info),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.5f),
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(Color.White.copy(alpha = 0.07f))
+                .padding(horizontal = 13.dp, vertical = 5.dp),
+        )
+    }
+}
+
+/**
+ * One line's column: the speaker label where the voice changes, the line's
+ * own bubble, the answering vocal under it, and — while it is open — the menu
+ * that moves the line to the other side.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun DuetLine(
+    index: Int,
+    line: LyricLine,
+    shown: List<LyricLine>,
+    subLine: LyricLine?,
+    trackKey: String,
+    duet: Boolean,
+    singerLabels: Boolean,
+    isCurrent: Boolean,
+    isSynced: Boolean,
+    alpha: Float,
+    positionMs: Long,
+    /** Which line's move menu is open, or -1 for none. */
+    menuLine: Int,
+    hasPicks: Boolean,
+    onSeekToLine: (Long) -> Unit,
+    onMenuLineChange: (Int) -> Unit,
+) {
+    val side = line.speaker
+    // The label appears at the first line and then wherever the voice
+    // changes — never on every line, which would be noise rather than a name.
+    val changesHere = if (duet && singerLabels) {
+        var previous = index - 1
+        while (previous >= 0 && shown[previous].isGap) previous--
+        previous < 0 || shown[previous].speaker != side
+    } else {
+        false
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (side == 0) Arrangement.Start else Arrangement.End,
+    ) {
+        Column(modifier = Modifier.weight(1f, fill = false)) {
+            if (changesHere) {
+                Text(
+                    text = if (side == 0) {
+                        stringResource(Res.string.singer_a)
+                    } else {
+                        stringResource(Res.string.singer_b)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.45f),
+                    modifier = Modifier.padding(
+                        start = if (side == 0) 4.dp else 0.dp,
+                        end = if (side == 0) 0.dp else 4.dp,
+                        bottom = 2.dp,
+                    ),
+                )
             }
-            val side = line.speaker
-            // The label appears at the first line and then wherever the voice
-            // changes — never on every line, which would be noise rather than
-            // a name.
-            val changesHere = if (duet && singerLabels) {
-                var previous = index - 1
-                while (previous >= 0 && shown[previous].isGap) previous--
-                previous < 0 || shown[previous].speaker != side
-            } else {
-                false
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = if (side == 0) Arrangement.Start else Arrangement.End,
-            ) {
-                Column(modifier = Modifier.weight(1f, fill = false)) {
-                    if (changesHere) {
+            DuetBubble(
+                text = {
+                    if (isCurrent && line.isWordSynced) {
+                        // Read here rather than in a draw block: the wipe is an
+                        // AnnotatedString, which can only be rebuilt in
+                        // composition, and only this one bubble pays for it.
                         Text(
-                            text = if (side == 0) {
-                                stringResource(Res.string.singer_a)
-                            } else {
-                                stringResource(Res.string.singer_b)
-                            },
-                            style = MaterialTheme.typography.labelSmall,
+                            text = sungUpTo(line, positionMs),
+                            style = CurrentDuetStyle,
                             color = Color.White.copy(alpha = 0.45f),
-                            modifier = Modifier.padding(
-                                start = if (side == 0) 4.dp else 0.dp,
-                                end = if (side == 0) 0.dp else 4.dp,
-                                bottom = 2.dp,
-                            ),
+                        )
+                    } else {
+                        Text(
+                            text = line.text,
+                            style = if (isCurrent) CurrentDuetStyle else DuetBubbleStyle,
+                            color = Color.White.copy(alpha = alpha),
                         )
                     }
-                    DuetBubble(
-                        text = {
-                            if (isCurrent && line.isWordSynced) {
-                                // Read here rather than in a draw block: the
-                                // wipe is an AnnotatedString, which can only be
-                                // rebuilt in composition, and only this one
-                                // bubble pays for it.
-                                Text(
-                                    text = sungUpTo(line, clock.longValue),
-                                    style = CurrentDuetStyle,
-                                    color = Color.White.copy(alpha = 0.45f),
-                                )
-                            } else {
-                                Text(
-                                    text = line.text,
-                                    style = if (isCurrent) CurrentDuetStyle else DuetBubbleStyle,
-                                    color = Color.White.copy(alpha = alpha),
-                                )
-                            }
-                            subLines?.getOrNull(index)?.text
-                                ?.takeIf { it.isNotBlank() && it != line.text }
-                                ?.let { sub ->
-                                    Text(
-                                        text = sub,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = if (isCurrent) 0.75f else 0.4f),
-                                        modifier = Modifier.padding(top = 3.dp),
-                                    )
-                                }
-                        },
-                        side = side,
-                        current = isCurrent,
-                        onClick = {
-                            if (isSynced && line.timeMs > 0L) onSeekToLine(line.timeMs)
-                        },
-                        onLongClick = { menuLine = index },
-                    )
-                    // The answering vocal: under the line it answers, on the
-                    // same side, smaller and dimmer so it reads as an echo
-                    // rather than a second lead.
-                    line.background?.let { background ->
-                        DuetBubble(
-                            text = {
-                                // Both branches have to be one type for a
-                                // single Text call, and the wipe is an
-                                // AnnotatedString — so the plain branch becomes
-                                // one too rather than losing the highlight.
-                                val words: AnnotatedString = if (isCurrent && background.isWordSynced) {
-                                    sungUpTo(background, clock.longValue)
-                                } else {
-                                    AnnotatedString(background.text)
-                                }
-                                Text(
-                                    text = words,
-                                    style = BackgroundDuetStyle,
-                                    color = Color.White.copy(alpha = if (isCurrent) 0.55f else 0.32f),
-                                )
-                            },
-                            side = side,
-                            current = false,
-                            background = true,
-                            onClick = {},
-                            onLongClick = {},
-                        )
-                    }
-                    if (menuLine == index) {
-                        val hasPicks = picked[trackKey]?.isNotEmpty() == true
-                        DropdownMenu(
-                            expanded = true,
-                            onDismissRequest = { menuLine = -1 },
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.move_to_left)) },
-                                onClick = {
-                                    DuetOverrides.set(trackKey, index, 0)
-                                    menuLine = -1
-                                },
+                    subLine?.text
+                        ?.takeIf { it.isNotBlank() && it != line.text }
+                        ?.let { sub ->
+                            Text(
+                                text = sub,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color.White.copy(alpha = if (isCurrent) 0.75f else 0.4f),
+                                modifier = Modifier.padding(top = 3.dp),
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(Res.string.move_to_right)) },
-                                onClick = {
-                                    DuetOverrides.set(trackKey, index, 1)
-                                    menuLine = -1
-                                },
-                            )
-                            if (hasPicks) {
-                                HorizontalDivider()
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.reset_singers)) },
-                                    onClick = {
-                                        DuetOverrides.reset(trackKey)
-                                        menuLine = -1
-                                    },
-                                )
-                            }
                         }
-                    }
-                }
+                },
+                side = side,
+                current = isCurrent,
+                onClick = {
+                    if (isSynced && line.timeMs > 0L) onSeekToLine(line.timeMs)
+                },
+                onLongClick = { onMenuLineChange(index) },
+            )
+            // The answering vocal: under the line it answers, on the same
+            // side, smaller and dimmer so it reads as an echo rather than a
+            // second lead.
+            line.background?.let { background ->
+                DuetBubble(
+                    text = {
+                        // Both branches have to be one type for a single Text
+                        // call, and the wipe is an AnnotatedString — so the
+                        // plain branch becomes one too rather than losing the
+                        // highlight.
+                        val words: AnnotatedString = if (isCurrent && background.isWordSynced) {
+                            sungUpTo(background, positionMs)
+                        } else {
+                            AnnotatedString(background.text)
+                        }
+                        Text(
+                            text = words,
+                            style = BackgroundDuetStyle,
+                            color = Color.White.copy(alpha = if (isCurrent) 0.55f else 0.32f),
+                        )
+                    },
+                    side = side,
+                    current = false,
+                    background = true,
+                    onClick = {},
+                    onLongClick = {},
+                )
             }
+            if (menuLine == index) {
+                DuetLineMenu(
+                    trackKey = trackKey,
+                    index = index,
+                    hasPicks = hasPicks,
+                    onDismiss = { onMenuLineChange(-1) },
+                )
+            }
+        }
+    }
+}
+
+/** Move this line left or right, or put every pick on the track back to detection. */
+@Composable
+private fun DuetLineMenu(
+    trackKey: String,
+    index: Int,
+    hasPicks: Boolean,
+    onDismiss: () -> Unit,
+) {
+    DropdownMenu(expanded = true, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text(stringResource(Res.string.move_to_left)) },
+            onClick = {
+                DuetOverrides.set(trackKey, index, 0)
+                onDismiss()
+            },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(Res.string.move_to_right)) },
+            onClick = {
+                DuetOverrides.set(trackKey, index, 1)
+                onDismiss()
+            },
+        )
+        if (hasPicks) {
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.reset_singers)) },
+                onClick = {
+                    DuetOverrides.reset(trackKey)
+                    onDismiss()
+                },
+            )
         }
     }
 }

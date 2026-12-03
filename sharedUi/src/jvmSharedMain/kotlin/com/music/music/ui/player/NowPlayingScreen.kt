@@ -859,8 +859,6 @@ private class NowPlayingActionsState(
     val repeatMode: Int,
     val autoplayEnabled: Boolean,
     val accountName: String?,
-    /** The backdrop the quick-toggle row frosts itself over. */
-    val hazeState: HazeState,
     val onToggleLyrics: () -> Unit,
     val onToggleQueue: () -> Unit,
     val onToggleShuffle: () -> Unit,
@@ -871,8 +869,14 @@ private class NowPlayingActionsState(
     val onOpenListenTogetherMembers: () -> Unit,
 )
 
+/**
+ * [hazeState] rides as an argument rather than a field: the state class is a
+ * record of what the row shows, and the backdrop it frosts over is a property
+ * of where the row is drawn — the same one every other chrome element here
+ * is handed.
+ */
 @Composable
-private fun NowPlayingActions(state: NowPlayingActionsState): Unit = with(state) {
+private fun NowPlayingActions(state: NowPlayingActionsState, hazeState: HazeState): Unit = with(state) {
     PlayerActionRow(
         lyricsOpen = lyricsOpen,
         queueOpen = queueOpen,
@@ -1732,7 +1736,6 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
         repeatMode = repeatMode,
         autoplayEnabled = autoplayEnabled,
         accountName = accountName,
-        hazeState = playerHaze,
         onToggleLyrics = toggleLyrics,
         onToggleQueue = toggleQueue,
         onToggleShuffle = onToggleShuffle,
@@ -2065,7 +2068,7 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
                         )
                     }
                 },
-                actions = { NowPlayingActions(playerActionsState) },
+                actions = { NowPlayingActions(playerActionsState, playerHaze) },
                 mainPane = { compact ->
                     LandscapeMainPane(
                         compact = compact,
@@ -2206,6 +2209,17 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
                                 )
                             } else if (lyricsStyle == LyricsStyle.DUET) {
                                 DuetLyricsView(
+                                    lines = lyrics.orEmpty(),
+                                    subLines = lyricsTranslation.subLines,
+                                    trackKey = song.videoId,
+                                    playhead = lyricsPlayhead,
+                                    looking = !lyricsUnavailable,
+                                    isPlaying = isPlaying && position.advancing,
+                                    onSeekToLine = seekToLyric,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else if (lyricsStyle == LyricsStyle.KARAOKE) {
+                                KaraokeLyricsView(
                                     lines = lyrics.orEmpty(),
                                     subLines = lyricsTranslation.subLines,
                                     trackKey = song.videoId,
@@ -3563,6 +3577,21 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
                                     onScrollingChange = { lyricsScrolling = it },
                                     modifier = Modifier.fillMaxSize(),
                                 )
+                            } else if (lyricsStyle == LyricsStyle.KARAOKE) {
+                                KaraokeLyricsView(
+                                    lines = lyrics.orEmpty(),
+                                    subLines = lyricsTranslation.subLines,
+                                    trackKey = song.videoId,
+                                    playhead = lyricsPlayhead,
+                                    looking = !lyricsUnavailable,
+                                    isPlaying = isPlaying && position.advancing,
+                                    active = lyricsPanelVisible,
+                                    onSeekToLine = seekToLyric,
+                                    controlsOpen = lyricsControlsOpen,
+                                    onRevealControls = { lyricsControlsOpen = true },
+                                    onScrollingChange = { lyricsScrolling = it },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             } else {
                                 LyricsPanel(
                                     lines = lyrics.orEmpty(),
@@ -3863,7 +3892,7 @@ private fun NowPlayingScreenContent(state: NowPlayingUiState): Unit = with(state
             // Balance that invisible inset with the caption gap below the icons.
             Spacer(Modifier.height(6.dp))
 
-            NowPlayingActions(playerActionsState)
+            NowPlayingActions(playerActionsState, playerHaze)
             Spacer(Modifier.height(18.dp))
             }
             }
