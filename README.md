@@ -37,6 +37,7 @@
 
 | Release | Highlights |
 | --- | --- |
+| **1.3.1** | Fixes the Android crash when opening the full player from the mini player. |
 | **1.3.0** | Four lyrics styles — Classic, iMessage bubbles, Duet and Karaoke — with word/syllable-level timing and duet singer labels. Replay gains a listening-streak card and a 24-hour listening-clock card. |
 | **1.2.0** | Live audio visualiser with spectrum bars on the player, and an accent-colour picker with eight selectable accents across Android and desktop. |
 | **1.1.3** | A hardening release, with no new features. Third-party modules no longer have their arguments spliced into executable JavaScript, get a 30-second deadline and a capped, filtered fetch, and can no longer wedge an engine pool; the Last.fm secret, scrobbler tokens and share passwords move into encrypted storage. Android releases now publish signed APKs on their own and the updater reads both asset naming schemes, so an in-app update is possible for the first time, and the desktop build stops reporting an upstream version that made its own update check never fire. |
