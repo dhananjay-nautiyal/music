@@ -109,6 +109,8 @@ import com.music.music.ui.haptics.rememberHaptics
 import com.music.music.ui.icons.MusicIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
+import dev.chrisbanes.haze.materials.HazeMaterials
 import com.music.music.data.NerdStats
 import com.music.music.data.listentogether.PartyMember
 import com.music.music.data.settings.TrackAnalysisState
@@ -659,6 +661,7 @@ internal fun PlayerActionRow(
  * three-up at the narrow segment width, the queue modes capsule's spacing,
  * since three glyphs is exactly what it carries.
  */
+@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 internal fun PlayerQuickToggleRow(
     hazeState: HazeState,
@@ -675,7 +678,17 @@ internal fun PlayerQuickToggleRow(
         // Clip outside the frost: the blur is drawn before the pill's own
         // circular clip runs, so without one of its own it would show as a
         // rectangle behind the capsule.
-        Pill(modifier = Modifier.clip(CircleShape).optimizedHazeEffect(hazeState)) {
+        Pill(
+            modifier = Modifier
+                .clip(CircleShape)
+                .optimizedHazeEffect(
+                    state = hazeState,
+                    // Haze requires an explicit background colour. Leaving
+                    // this as HazeStyle.Unspecified throws at draw time on
+                    // Android when the player sheet first composes.
+                    style = HazeMaterials.regular(Color(0xFF141414)),
+                ),
+        ) {
             PillSegment(
                 icon = when (lyricsStyle) {
                     LyricsStyle.IMESSAGE -> Icons.Rounded.Forum
