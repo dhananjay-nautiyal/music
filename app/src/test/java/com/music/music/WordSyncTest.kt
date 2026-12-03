@@ -748,7 +748,7 @@ class WordSyncTest {
     }
 
     @Test
-    fun `a stray A: with no partner for it is left exactly as written`() {
+    fun `a stray A with no partner for it is left exactly as written`() {
         // "A:" is a plausible start to a lyric that has nothing to do with
         // singers — with no second side named anywhere in the song, stripping
         // it would be eating a real word to serve a guess.
@@ -762,7 +762,7 @@ class WordSyncTest {
     }
 
     @Test
-    fun `a one-voice song marked M: all the way down is left alone`() {
+    fun `a one-voice song marked M all the way down is left alone`() {
         // Both sides have to be named before anything is touched; a solo
         // vocal with a marker on every line has only ever claimed one side.
         val lines = listOf(
