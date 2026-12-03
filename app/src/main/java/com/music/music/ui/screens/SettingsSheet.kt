@@ -156,6 +156,7 @@ import com.music.music.sharedui.resources.Res
 import com.music.music.sharedui.resources.lyrics_option_classic
 import com.music.music.sharedui.resources.lyrics_option_duet
 import com.music.music.sharedui.resources.lyrics_option_imessage
+import com.music.music.sharedui.resources.lyrics_option_karaoke
 import com.music.music.sharedui.resources.lyrics_style_title
 import com.music.music.sharedui.resources.singer_labels
 import com.music.music.sharedui.resources.singer_labels_subtitle
@@ -1052,7 +1053,7 @@ fun SettingsScreen(
                 // Which panel draws the words, so it comes before the rows that
                 // only dress it (blur) or feed it (sources).
                 val lyricsStyleTitle = org.jetbrains.compose.resources.stringResource(Res.string.lyrics_style_title)
-                row(lyricsStyleTitle, "lyrics", "style", "duet", "imessage", "chat", "bubbles") {
+                row(lyricsStyleTitle, "lyrics", "style", "duet", "imessage", "chat", "bubbles", "karaoke") {
                     SettingsRow(
                         icon = MusicIcons.LyricsQuote,
                         title = lyricsStyleTitle,
@@ -1062,10 +1063,12 @@ fun SettingsScreen(
                             org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_classic),
                             org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_imessage),
                             org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_duet),
+                            org.jetbrains.compose.resources.stringResource(Res.string.lyrics_option_karaoke),
                         ),
                         selectedIndex = when (lyricsStyle) {
                             LyricsStyle.IMESSAGE -> 1
                             LyricsStyle.DUET -> 2
+                            LyricsStyle.KARAOKE -> 3
                             else -> 0
                         },
                         onSelect = { index ->
@@ -1073,6 +1076,7 @@ fun SettingsScreen(
                                 when (index) {
                                     1 -> LyricsStyle.IMESSAGE
                                     2 -> LyricsStyle.DUET
+                                    3 -> LyricsStyle.KARAOKE
                                     else -> LyricsStyle.CLASSICAL
                                 },
                             )
