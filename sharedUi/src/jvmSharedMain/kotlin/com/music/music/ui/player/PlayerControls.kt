@@ -109,8 +109,8 @@ import com.music.music.ui.haptics.rememberHaptics
 import com.music.music.ui.icons.MusicIcons
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
-import dev.chrisbanes.haze.materials.HazeMaterials
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import com.music.music.data.NerdStats
 import com.music.music.data.listentogether.PartyMember
 import com.music.music.data.settings.TrackAnalysisState
@@ -661,7 +661,6 @@ internal fun PlayerActionRow(
  * three-up at the narrow segment width, the queue modes capsule's spacing,
  * since three glyphs is exactly what it carries.
  */
-@OptIn(ExperimentalHazeMaterialsApi::class)
 @Composable
 internal fun PlayerQuickToggleRow(
     hazeState: HazeState,
@@ -686,7 +685,7 @@ internal fun PlayerQuickToggleRow(
                     // Haze requires an explicit background colour. Leaving
                     // this as HazeStyle.Unspecified throws at draw time on
                     // Android when the player sheet first composes.
-                    style = HazeMaterials.regular(Color(0xFF141414)),
+                    style = PLAYER_GLASS_HAZE_STYLE,
                 ),
         ) {
             PillSegment(
@@ -888,6 +887,23 @@ private val PILL_PARTY_SIZE = 22.dp
 
 /** What a segment's glyph is drawn at when it has no optical quirk to correct. */
 private val PILL_ICON_SIZE = 24.dp
+
+/**
+ * The player deck's clear glass, reused by the quick toggles. Haze requires an
+ * explicit background colour; a transparent one keeps the pill reading as
+ * chrome over the artwork instead of a dark panel dropped on top of it.
+ *
+ * Deliberately not [dev.chrisbanes.haze.materials.HazeMaterials]: that preset
+ * treats a transparent RGB as black and applies a dark 0.8 tint, which is the
+ * slab this is avoiding.
+ */
+private val PLAYER_GLASS_HAZE_STYLE = HazeStyle(
+    backgroundColor = Color.Transparent,
+    tints = emptyList(),
+    blurRadius = 48.dp,
+    noiseFactor = 0f,
+    fallbackTint = HazeTint(Color.Transparent),
+)
 
 /** How wide a capsule of [segments] comes out, dividers included. */
 private fun pillWidth(segments: Int): Dp =
