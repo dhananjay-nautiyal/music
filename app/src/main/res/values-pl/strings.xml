@@ -1381,6 +1381,8 @@
     <string name="rescan_subtitle">Re-read all audio folders on this device</string>
     <plurals name="folder_count">
         <item quantity="one">%1$d folder</item>
+        <item quantity="few">%1$d folders</item>
+        <item quantity="many">%1$d folders</item>
         <item quantity="other">%1$d folders</item>
     </plurals>
     <string name="privacy">Privacy</string>
