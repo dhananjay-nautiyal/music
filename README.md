@@ -37,6 +37,7 @@
 
 | Release | Highlights |
 | --- | --- |
+| **1.3.2** | The player's quick-toggle pill now uses the same clear glass as the rest of the deck, instead of a dark panel over bright artwork. |
 | **1.3.1** | Fixes the Android crash when opening the full player from the mini player. |
 | **1.3.0** | Four lyrics styles — Classic, iMessage bubbles, Duet and Karaoke — with word/syllable-level timing and duet singer labels. Replay gains a listening-streak card and a 24-hour listening-clock card. |
 | **1.2.0** | Live audio visualiser with spectrum bars on the player, and an accent-colour picker with eight selectable accents across Android and desktop. |
