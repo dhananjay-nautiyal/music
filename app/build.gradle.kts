@@ -104,7 +104,7 @@ android {
         // numeric ProductVersion. Do not "reconcile" them by making them equal: lowering
         // `desktopVersionCode` to match this emits a Windows ProductVersion below the last
         // published one, and Windows Installer refuses to upgrade over a higher version.
-        versionCode = 17
+        versionCode = 18
         versionName = humanVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
